@@ -1,0 +1,19 @@
+---
+import { isoDate } from '../consts';
+const { updates } = Astro.props;
+---
+<ul class="list log">
+  {updates.map((u: any) => (
+    <li id={u.id}>
+      <time datetime={isoDate(u.data.date)}>{isoDate(u.data.date)}</time>
+      <div>
+        <div>{u.data.title}</div>
+        {u.data.metrics?.length > 0 && (
+          <p class="metrics-inline">
+            {u.data.metrics.map((m: any) => <span>{m.label} <b>{m.value}</b></span>)}
+          </p>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>

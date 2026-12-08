@@ -1,0 +1,106 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import UpdateList from '../components/UpdateList.astro';
+import GithubBlock from '../components/GithubBlock.astro';
+import cv from '../data/cv.json';
+import { CV_PDF, EMAIL, GITHUB_USER, SITE_NAME, sortUpdates, url } from '../consts';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const bodies = await Promise.all(projects.map((p) => render(p)));
+const updates = sortUpdates(await getCollection('updates')).slice(0, 5);
+// [display value, hex value shown on click, label]
+const metrics = [['6', '0x6', 'languages benchmarked'], ['2', '0x2', 'models'], ['12', '0xC', 'compression policies'], ['36,072', '0x8CE8', 'scored measurements']];
+---
+<Base title={SITE_NAME} description="I study how tokenizers decide what an LLM's memory costs. ML systems, LLM inference efficiency, multilingual tokenization.">
+  <section id="top" aria-label="Introduction">
+    <h1>{SITE_NAME}</h1>
+    <p class="lede" data-attn>I study how tokenizers decide what an LLM's memory costs.</p>
+    <p class="sub">ML systems · LLM inference efficiency · multilingual tokenization</p>
+    <ul class="links">
+      <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+      <li><a href={`https://github.com/${GITHUB_USER}`}>github.com/{GITHUB_USER}</a></li>
+    </ul>
+  </section>
+
+  <section id="scope" data-tab="top" data-section aria-labelledby="h-scope">
+    <h2 id="h-scope"><span class="idx">ckpt-01</span><span data-decode>benchmark scope</span><span class="lock" data-lock>loaded</span></h2>
+    <dl class="metrics" data-reveal>
+      {metrics.map(([n, hex, l]) => (
+        <div class="m"><dt>{l}</dt><dd><button type="button" data-dec={n} data-hex={hex} data-count title="click to change base">{n}</button></dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section id="focus" data-tab="top" data-section aria-labelledby="h-focus">
+    <h2 id="h-focus"><span class="idx">ckpt-02</span><span data-decode>current focus</span><span class="lock" data-lock>loaded</span></h2>
+    <div data-reveal><p class="prose-w" data-attn>Measuring how tokenizer fertility inflates KV-cache memory across English, Nepali, Hindi, Bengali, Tamil and Amharic, and why an equal-token budget is not an equal-memory budget.</p></div>
+  </section>
+
+  <section id="projects" data-section aria-labelledby="h-projects">
+    <h2 id="h-projects"><span class="idx">ckpt-03</span><span data-decode>projects</span><span class="lock" data-lock>loaded</span></h2>
+    <div data-reveal>
+      {projects.map((p, i) => {
+        const { Content } = bodies[i];
+        return (
+          <details class="proj" open={i === 0}>
+            <summary>
+              <p class="meta">{[p.data.kind, p.data.status].filter(Boolean).join(' / ')}</p>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.summary}</p>
+            </summary>
+            <div class="prose"><Content /></div>
+          </details>
+        );
+      })}
+    </div>
+  </section>
+
+  <section id="updates" data-section aria-labelledby="h-updates">
+    <h2 id="h-updates"><span class="idx">ckpt-04</span><span data-decode>updates</span><span class="lock" data-lock>loaded</span></h2>
+    <div data-reveal>
+      <UpdateList updates={updates} />
+      <p class="mono" style="margin-top:16px;font-size:.875rem"><a href={url('/rss.xml')}>RSS</a></p>
+      <GithubBlock />
+    </div>
+  </section>
+
+  <section id="outside" data-section aria-labelledby="h-outside">
+    <h2 id="h-outside"><span class="idx">ckpt-05</span><span data-decode>outside the lab</span><span class="lock" data-lock>loaded</span></h2>
+    <div data-reveal class="prose-w">
+      <p>Snooker: potting technique, cue-ball trajectory, ghost-ball aiming. Running: 6 km routes through Kathmandu, urban and foothill. Reading: Andrej Karpathy's llm.c, the low-level version of the transformer.</p>
+    </div>
+  </section>
+
+  <section id="cv" data-section aria-labelledby="h-cv">
+    <h2 id="h-cv"><span class="idx">ckpt-06</span><span data-decode>cv</span><span class="lock" data-lock>loaded</span></h2>
+    <div data-reveal>
+      <div class="cv-bar">
+        <button type="button" class="seg" data-cv="web" aria-pressed="true">Web view</button>
+        <button type="button" class="seg" data-cv="pdf" aria-pressed="false">PDF view</button>
+        <a class="mono" href={url(`/${CV_PDF}`)} download>Download PDF</a>
+        <a class="mono" href={url(`/${CV_PDF}`)} target="_blank" rel="noopener">Open in new tab</a>
+      </div>
+      <div id="cv-web">
+        <p class="meta">{cv.status}</p>
+        {cv.education.map((e) => (
+          <div class="cv-entry">
+            <strong>{e.institution}</strong>
+            <p class="meta">{[e.detail, e.period].filter(Boolean).join(' · ')}</p>
+            {e.extra && <p class="prose-w" style="margin:0">{e.extra}</p>}
+          </div>
+        ))}
+        {cv.sections.map((s: any) => (
+          <div class="cv-block">
+            <h3>{s.heading}</h3>
+            {s.items.map((i: any) => <p class="prose-w cv-item"><strong>{i.title}</strong>{i.text ? ` ${i.text}` : ''}</p>)}
+          </div>
+        ))}
+        <p class="muted prose-w">Research and projects are listed above, with the full detail in each expanded project.</p>
+      </div>
+      <div id="cv-pdf" hidden>
+        {[1, 2].map((n) => <div class="page" role="img" aria-label={`CV, page ${n} of 2. The text is in the web view and the downloadable PDF.`} style={`--src:url(${url(`/cv/page-${n}.webp`)})`}></div>)}
+      </div>
+    </div>
+  </section>
+</Base>

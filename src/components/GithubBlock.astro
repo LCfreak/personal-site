@@ -1,0 +1,44 @@
+---
+// Build-time only. Fetches public events, caches the result in the repo, and falls back to
+// the cache if the fetch fails, so a network problem never breaks the build.
+import fs from 'node:fs';
+import path from 'node:path';
+import { GITHUB_USER, isoDate } from '../consts';
+
+type Push = { repo: string; date: string };
+const cachePath = path.join(process.cwd(), 'src/data/github-cache.json');
+let pushes: Push[] = [];
+try {
+  const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'static-site-build' };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`; // build-time only
+  const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=100`, {
+    headers, signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const events: any[] = await res.json();
+  const seen = new Set<string>();
+  for (const e of events) {
+    if (e.type !== 'PushEvent' || seen.has(e.repo.name)) continue;
+    seen.add(e.repo.name);
+    pushes.push({ repo: e.repo.name, date: e.created_at });
+    if (pushes.length === 3) break;
+  }
+  fs.writeFileSync(cachePath, JSON.stringify({ fetchedAt: new Date().toISOString(), pushes }, null, 2) + '\n');
+} catch (err) {
+  console.warn(`[github] fetch failed, using cache: ${(err as Error).message}`);
+  try { pushes = JSON.parse(fs.readFileSync(cachePath, 'utf8')).pushes ?? []; } catch { pushes = []; }
+}
+---
+{pushes.length > 0 && (
+  <div style="margin-top:24px">
+    <p class="meta">recent pushes on github</p>
+    <ul class="list log">
+      {pushes.map((p) => (
+        <li>
+          <time datetime={isoDate(p.date)}>{isoDate(p.date)}</time>
+          <a class="mono" href={`https://github.com/${p.repo}`}>{p.repo}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

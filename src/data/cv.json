@@ -1,0 +1,43 @@
+{
+  "status": "PhD applicant, Fall 2027",
+  "education": [
+    {
+      "institution": "Tribhuvan University, Pulchowk Campus (IOE), Lalitpur, Nepal",
+      "detail": "B.E. Electronics, Communication and Information Engineering. 81.66% overall, Distinction (A grade on the university scale, which sets A at 80% and above). Degree requirements complete, convocation pending.",
+      "period": "2022 – 2026",
+      "extra": "Coursework: Data Structures and Algorithms, Operating Systems, Computer Organization, Computer Networks, Artificial Intelligence, Probability and Statistics, Numerical Methods, Digital Signal Processing."
+    },
+    {
+      "institution": "St. Xavier's College, Kathmandu, Nepal",
+      "detail": "High School (Science), GPA 3.78/4.0",
+      "period": "2019 – 2021",
+      "extra": ""
+    },
+    {
+      "institution": "TOEFL iBT 110/120 (CEFR C1)",
+      "detail": "Speaking 5.0, Writing 5.5, Reading 5.0, Listening 6.0",
+      "period": "",
+      "extra": ""
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Technical skills",
+      "items": [
+        { "title": "Systems", "text": "C/C++, PyTorch, llama.cpp, Linux/Bash; learning CUDA and vLLM/PagedAttention." },
+        { "title": "Backend", "text": "Python, Java, FastAPI, Docker, SQLite, Git." },
+        { "title": "ML", "text": "LLM inference and KV-cache compression, observation-window attention (SnapKV), quantized inference (GGUF), MCP/RAG pipelines, FastSpeech2, VITS, SpeechT5, Montreal Forced Aligner." }
+      ]
+    },
+    {
+      "heading": "Honors and leadership",
+      "items": [
+        { "title": "First Runner-Up, Hult Prize at IOE (2023)", "text": "2nd of 80+ teams with a zero-waste textile prototype made from discarded banana fibers." },
+        { "title": "Executive Committee, IEEE Pulchowk Student Branch (2022–2026)", "text": "Sponsorship Coordinator (final year; led sponsor outreach and secured corporate sponsorships for flagship events), Treasurer (third year; managed branch finances), Volunteer (first two years; supported departmental technical workshops and peer study initiatives)." },
+        { "title": "Organizer and Volunteer, IEEEXtreme 19.0 (Oct 2025)", "text": "Coordinated logistics and technical support for the 24-hour global programming competition with IEEE Nepal Section and Pulchowk Student Branch." },
+        { "title": "Organizer and Mentor, STEMFluence (May 2025)", "text": "Organized and mentored a pre-university hardware and Tinkercad prototyping camp powered by IEEE TryEngineering." },
+        { "title": "Competitor, Google Cloud AI Builder Cup and Future Health Innovation Challenge (2026)", "text": "Built and submitted end-to-end AI prototypes (Sapio learning platform and FHIR/CQL clinical workflow system)." }
+      ]
+    }
+  ]
+}
